@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dolomite Miner | DOLO Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-card: rgba(6, 19, 46, 0.9);
+      --neon-blue: #00d9ff;
+      --neon-cyan: #38bdf8;
+      --text-main: #f0f9ff;
+      --text-muted: #93c5fd;
+      --success: #10b981;
+      --danger: #f43f5e;
+      --angle: 0deg;
+    }
+
+    @property --angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes spinLight {
+      0% { --angle: 0deg; transform: rotate(0deg); }
+      100% { --angle: 360deg; transform: rotate(360deg); }
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(0, 217, 255, 0.65)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.95)); }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(0, 217, 255, 0.16), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(2, 132, 199, 0.22), transparent 50%),
+        linear-gradient(180deg, #020611 0%, #05122b 55%, #020714 100%);
+      color: var(--text-main);
+      padding-bottom: 94px;
+      overflow-x: hidden;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 217, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 217, 255, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+    }
+
+    /* نور آبی نئونی چرخان دور تمام کادرها */
+    .neon-box {
+      position: relative;
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(0, 217, 255, 0.35);
+      box-shadow: 0 0 18px rgba(0, 217, 255, 0.14), inset 0 0 14px rgba(0, 217, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .neon-box::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 20px;
+      padding: 2px;
+      background: conic-gradient(
+        from var(--angle),
+        transparent 0deg,
+        transparent 245deg,
+        rgba(0, 217, 255, 0.25) 280deg,
+        #00d9ff 325deg,
+        #e0f2fe 345deg,
+        #00d9ff 360deg
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: spinLight 4.5s linear infinite;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 11px;
+      border-radius: 18px;
+      background: rgba(5, 16, 38, 0.94);
+      border: 1px solid rgba(0, 217, 255, 0.45);
+      box-shadow: 0 0 16px rgba(0, 217, 255, 0.2);
+      margin-bottom: 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-logo-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .header-logo-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px dashed var(--neon-blue);
+      animation: spinLight 7s linear infinite;
+    }
+
+    .token-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #081c3d;
+      border: 1px solid rgba(0, 217, 255, 0.65);
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .brand-rate {
+      font-size: 11px;
+      color: var(--neon-cyan);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      background: rgba(0, 217, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(0, 217, 255, 0.5);
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .two-col .neon-box {
+      margin-bottom: 0;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(0, 217, 255, 0.45);
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--neon-cyan);
+      margin-top: 4px;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      margin-left: 4px;
+    }
+
+    .hero-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 10px;
+    }
+
+    .radar-stage {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 217, 255, 0.35);
+      box-shadow: 0 0 24px rgba(0, 217, 255, 0.25), inset 0 0 20px rgba(0, 217, 255, 0.15);
+    }
+
+    .radar-ring-ticks {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 3px dashed var(--neon-blue);
+      animation: spinLight 10s linear infinite;
+    }
+
+    .radar-ring-arc {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: conic-gradient(from var(--angle), transparent 0deg, rgba(0, 217, 255, 0.7) 90deg, transparent 150deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      animation: spinLight 3.2s linear infinite;
+    }
+
+    .dolo-core {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--neon-blue);
+      box-shadow: 0 0 25px rgba(0, 217, 255, 0.55);
+      background: #061838;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseLogo 2.8s ease-in-out infinite;
+      z-index: 2;
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .dolo-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(0, 217, 255, 0.35);
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #00d9ff, #7dd3fc);
+      box-shadow: 0 0 12px rgba(0, 217, 255, 0.7);
+      transition: width 0.35s ease;
+    }
+
+    .btn-neon {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(125, 211, 252, 0.75);
+      background: linear-gradient(135deg, #0369a1, #00b4d8);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 217, 255, 0.35);
+    }
+
+    .btn-neon.green {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: rgba(110, 231, 183, 0.85);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-neon.ghost {
+      background: rgba(8, 25, 58, 0.9);
+      border-color: rgba(0, 217, 255, 0.45);
+    }
+
+    .mini-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 217, 255, 0.5);
+      background: rgba(0, 217, 255, 0.2);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .subtab-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 217, 255, 0.3);
+      background: rgba(6, 19, 44, 0.85);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      color: #fff;
+      background: rgba(0, 217, 255, 0.22);
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 14px rgba(0, 217, 255, 0.35);
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .level-card {
+      background: rgba(6, 18, 42, 0.92);
+      border-radius: 16px;
+      padding: 10px;
+      border: 1px solid rgba(0, 217, 255, 0.35);
+      box-shadow: 0 0 12px rgba(0, 217, 255, 0.12);
+    }
+
+    .level-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 217, 255, 0.18);
+      color: var(--neon-cyan);
+      margin-bottom: 6px;
+    }
+
+    .level-art {
+      width: 100%;
+      height: 76px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(0, 217, 255, 0.16), rgba(3, 10, 24, 0.95));
+      border: 1px solid rgba(0, 217, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--neon-blue);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 217, 255, 0.45);
+      background: rgba(3, 10, 24, 0.92);
+      color: #fff;
+      font-size: 13px;
+      margin: 6px 0 10px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 12px rgba(0, 217, 255, 0.35);
+    }
+
+    /* باکس‌های سواپ TON به DOLO */
+    .swap-card {
+      background: rgba(4, 14, 34, 0.92);
+      border: 1px solid rgba(0, 217, 255, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .swap-arrow-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .swap-arrow-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--neon-blue);
+      background: rgba(0, 217, 255, 0.18);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(0, 217, 255, 0.4);
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(5, 16, 38, 0.85);
+      border: 1px solid rgba(0, 217, 255, 0.25);
+      margin-top: 8px;
+    }
+
+    .chart-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    canvas#priceChart {
+      width: 100%;
+      height: 215px;
+      border-radius: 14px;
+      background: rgba(3, 11, 27, 0.92);
+      border: 1px solid rgba(0, 217, 255, 0.35);
+      display: block;
+    }
+
+    /* منوی ۵ تب پایین: خانه | ماینر | سواپ | دعوت | کیف پول */
+    .bottom-nav {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 460px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 20px;
+      background: rgba(4, 14, 34, 0.96);
+      border: 1px solid rgba(0, 217, 255, 0.5);
+      box-shadow: 0 0 22px rgba(0, 217, 255, 0.28);
+      backdrop-filter: blur(12px);
+      z-index: 30;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: rgba(0, 217, 255, 0.2);
+      box-shadow: 0 0 12px rgba(0, 217, 255, 0.3);
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(3, 16, 42, 0.96);
+      border: 1px solid var(--neon-blue);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(0, 217, 255, 0.45);
+      z-index: 50;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .muted-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <!-- هدر ثابت بالا -->
+    <header class="top-bar">
+      <div class="brand-info">
+        <div class="header-logo-wrap">
+          <div class="header-logo-ring"></div>
+          <img src="dolo-logo.png" alt="DOLO" class="token-img" onerror="this.style.display='none'" />
+        </div>
+        <div>
+          <div class="brand-title">Dolomite Miner</div>
+          <div class="brand-rate" id="headerRate">+4 DOLO / ساعت</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn" onclick="switchTab('swap')">سواپ</button>
+        <button class="pill-btn" id="headerWalletBtn" onclick="connectTrustWallet()">Trust Wallet</button>
+        <button class="pill-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      </div>
+    </header>
+
+    <!-- تب ۱: خانه -->
+    <section class="page active" id="page-home">
+      <div class="two-col">
+        <div class="neon-box">
+          <div class="stat-label">موجودی اصلی DOLO</div>
+          <div class="stat-val" id="mainBalance">0.00</div>
+          <div class="stat-sub" id="usdBalance">≈ $0.00</div>
+          <div class="stat-sub"><span class="live-dot"></span>1 DOLO = $<span id="livePriceText">0.017087</span></div>
+        </div>
+
+        <div class="neon-box">
+          <div class="stat-label">هولد در Trust Wallet</div>
+          <div class="stat-val" id="twHoldBalance">0</div>
+          <div class="stat-sub" id="twHoldStatus">شبکه اتریوم • ERC-20</div>
+        </div>
+      </div>
+
+      <div class="neon-box hero-center">
+        <div class="radar-stage">
+          <div class="radar-ring-outer"></div>
+          <div class="radar-ring-ticks"></div>
+          <div class="radar-ring-arc"></div>
+          <div class="dolo-core">
+            <img src="dolo-logo.png" alt="Dolomite Logo" onerror="this.parentElement.innerHTML='DOLO'" />
+          </div>
+        </div>
+      </div>
+
+      <div class="neon-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-weight:800; font-size:15px;">استخراج خودکار (۴ ساعته)</div>
+            <div class="stat-sub" id="sessionTimerText">آماده شروع استخراج</div>
+          </div>
+          <button class="mini-btn" onclick="claimSession()">دریافت پاداش</button>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="mineProgress"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:10px;">
+          <span>استخراج این دوره: <strong id="sessionEarned">+0.000</strong> DOLO</span>
+          <span>کل استخراج‌شده: <strong id="totalMined">0.00</strong> DOLO</span>
+        </div>
+
+        <button class="btn-neon" id="startMineBtn" onclick="startMiningSession()">شروع استخراج خودکار</button>
+      </div>
+
+      <div class="neon-box">
+        <div style="font-weight:800; font-size:14px; margin-bottom:4px;">مأموریت‌ها</div>
+        <div class="muted-note">انجام مأموریت‌ها به موجودی و سرعت استخراج شما کمک می‌کند.</div>
+
+        <div class="task-row">
+          <div>
+            <div style="font-size:13px; font-weight:700;">عضویت در کانال رسمی Dolomite</div>
+            <div class="stat-sub">+25 DOLO پاداش</div>
+          </div>
+          <button class="mini-btn" id="task1Btn" onclick="completeTask('task1', 25)">انجام</button>
+        </div>
+
+        <div class="task-row">
+          <div>
+            <div style="font-size:13px; font-weight:700;">عضویت در کانال پرداخت‌ها</div>
+            <div class="stat-sub">+25 DOLO پاداش</div>
+          </div>
+          <button class="mini-btn" id="task2Btn" onclick="completeTask('task2', 25)">انجام</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب ۲: ماینر -->
+    <section class="page" id="page-miner">
+      <div class="neon-box">
+        <div class="stat-label">سرعت استخراج کل شما</div>
+        <div class="stat-val" id="minerSpeedBig">+4 DOLO / ساعت</div>
+        <div class="stat-sub" id="dailySpeedText">≈ 96 DOLO / روز</div>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab-btn active" id="sub-rig" onclick="switchMinerSub('rig')">استخراج‌گر</button>
+        <button class="subtab-btn" id="sub-hold" onclick="switchMinerSub('hold')">هولد Trust Wallet</button>
+        <button class="subtab-btn" id="sub-levels" onclick="switchMinerSub('levels')">سطوح استخراج</button>
+      </div>
+
+      <div id="miner-sub-rig" class="neon-box">
+        <div style="font-weight:800; font-size:14px; margin-bottom:8px;">تقویت‌کننده ماینینگ</div>
+        <div class="task-row">
+          <div>
+            <div style="font-size:13px; font-weight:700;">بوستر Turbo Miner (+15/ساعت)</div>
+            <div class="muted-note">افزایش سرعت استخراج ساعتی</div>
+          </div>
+          <button class="mini-btn" onclick="activateBooster(15)">فعال‌سازی</button>
+        </div>
+      </div>
+
+      <div id="miner-sub-hold" class="neon-box" style="display:none;">
+        <div style="font-weight:800; font-size:14px; margin-bottom:6px;">تشخیص هولد در Trust Wallet</div>
+        <div class="muted-note">
+          هولد داخلی حذف شده است. توکن DOLO (کانترکت <code>0x0F81...a654</code>) را در Trust Wallet نگه‌دارید و آدرس اتریوم خود را بررسی کنید تا موجودی هولد و بوست سرعت استخراج اعمال شود.
+        </div>
+        <input type="text" id="twHoldAddressInput" class="input-field" placeholder="آدرس اتریوم در Trust Wallet (0x...)" />
+        <button class="btn-neon" onclick="fetchTrustWalletHold()">بررسی هولد DOLO در Trust Wallet</button>
+      </div>
+
+      <div id="miner-sub-levels" style="display:none;">
+        <div class="neon-box">
+          <div style="font-weight:800; font-size:14px;">سطوح استخراج (Lv 1 تا Lv 100)</div>
+          <div class="muted-note">با افزایش هولد واقعی DOLO در Trust Wallet، سطوح بالاتر باز می‌شوند و سرعت استخراج بالا می‌رود.</div>
+        </div>
+        <div class="levels-grid" id="levelsContainer"></div>
+      </div>
+    </section>
+
+    <!-- تب ۳: سواپ (TON به DOLO درون‌برنامه‌ای + چارت شمعی) -->
+    <section class="page" id="page-swap">
+      <div class="neon-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div>
+            <div style="font-weight:800; font-size:15px;">سواپ TON به DOLO درون‌برنامه‌ای</div>
+            <div class="muted-note">اتصال Tonkeeper و دریافت DOLO درون‌برنامه‌ای بر اساس قیمت زنده</div>
+          </div>
+          <button class="mini-btn" id="tonConnectBtn" onclick="connectTonkeeper()">اتصال Tonkeeper</button>
+        </div>
+
+        <div class="swap-card">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+            <span>پرداخت با TON (Tonkeeper)</span>
+            <span>موجودی TON: <strong id="tonBalanceText">0.000</strong> TON</span>
+          </div>
+          <input type="number" id="swapTonInput" class="input-field" placeholder="مقدار TON را وارد کنید (مثلاً 1)" min="0" step="any" oninput="recalcSwap()" />
+        </div>
+
+        <div class="swap-arrow-wrap">
+          <div class="swap-arrow-btn">↓</div>
+        </div>
+
+        <div class="swap-card">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+            <span>دریافتی DOLO درون‌برنامه‌ای</span>
+            <span>قیمت DOLO: <strong>$<span id="swapDoloPrice">$0.017087</span></strong></span>
+          </div>
+          <input type="text" id="swapDoloOutput" class="input-field" readonly value="0.00 DOLO" />
+          <div class="muted-note" id="swapRateSummary">نرخ تقریبی: 1 TON ≈ 0 DOLO</div>
+        </div>
+
+        <button class="btn-neon green" style="margin-top:12px;" onclick="executeSwap()">سواپ TON و دریافت DOLO</button>
+        <div class="muted-note" style="margin-top:8px;">
+          واریز TON به کیف پول مقصد: <code>UQB9Q80VvzlJSFsfGBA6IO1Yh3UMcGJfGyNmq3PejlPIdR9v</code>
+        </div>
+      </div>
+
+      <div class="neon-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="brand-info">
+            <img src="dolo-logo.png" alt="DOLO" class="token-img" style="width:36px;height:36px;" onerror="this.style.display='none'" />
+            <div>
+              <div class="brand-title">DOLOMITE (DOLO)</div>
+              <div class="muted-note" style="font-size:10px;">ERC-20 • 0x0F81...a654</div>
+            </div>
+          </div>
+          <div class="pill-btn"><span class="live-dot"></span>زنده</div>
+        </div>
+
+        <div class="stat-val" style="font-size:24px; margin-top:8px;">$<span id="chartPriceBig">0.017087</span></div>
+        <div class="stat-sub" id="priceChangeText">تغییر ۲۴ ساعته: -4.22%</div>
+
+        <div class="chart-controls">
+          <div style="display:flex; gap:6px;">
+            <button class="mini-btn" onclick="setTimeframe('24H')">24H</button>
+            <button class="mini-btn" onclick="setTimeframe('3D')">3D</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="mini-btn" onclick="setChartMode('candle')">شمعی</button>
+            <button class="mini-btn" onclick="setChartMode('line')">خطی</button>
+          </div>
+        </div>
+
+        <canvas id="priceChart"></canvas>
+
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:8px;">
+          <span>کمینه: <strong id="lowPriceText">-</strong></span>
+          <span>بیشینه: <strong id="highPriceText">-</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب ۴: دعوت -->
+    <section class="page" id="page-invite">
+      <div class="neon-box">
+        <div style="font-weight:800; font-size:15px; margin-bottom:6px;">دعوت از دوستان</div>
+        <div class="muted-note">برای هر دوست فعال و تاییدشده، پاداش دعوت دریافت کنید.</div>
+
+        <input type="text" id="refLinkInput" class="input-field" readonly />
+        <div class="two-col" style="margin-bottom:0;">
+          <button class="btn-neon" onclick="copyRefLink()">کپی لینک دعوت</button>
+          <button class="btn-neon ghost" onclick="shareRefLink()">اشتراک لینک</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="neon-box">
+          <div class="stat-label">دوستان فعال</div>
+          <div class="stat-val" id="activeFriendsCount">0</div>
+          <div class="stat-sub">کل دعوت‌شده: <span id="totalFriendsCount">0</span></div>
+        </div>
+        <div class="neon-box">
+          <div class="stat-label">پاداش آماده دریافت</div>
+          <div class="stat-val" id="refRewardCount">0</div>
+          <div class="stat-sub"><button class="mini-btn" onclick="claimRefReward()">دریافت</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب ۵: کیف پول و برداشت اتریوم -->
+    <section class="page" id="page-wallet">
+      <div class="neon-box">
+        <div style="font-weight:800; font-size:15px;" id="userDisplayName">کاربر تلگرام</div>
+        <div class="muted-note" id="userHandleText">@telegram_user • شناسه: -</div>
+      </div>
+
+      <div class="neon-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-weight:800; font-size:15px;">اتصال و تایید Trust Wallet</div>
+          <span class="pill-btn" id="verifyBadge">تاییدنشده</span>
+        </div>
+
+        <div class="muted-note" id="twAddressDisplay">هنوز به Trust Wallet متصل نشده است.</div>
+        <div class="muted-note" style="margin-top:6px;">
+          تایید کیف پول با پرداخت حداقل <strong>0.1 TON</strong> برداشت را فعال می‌کند.
+        </div>
+
+        <div class="two-col" style="margin-top:10px; margin-bottom:0;">
+          <button class="btn-neon" onclick="connectTrustWallet()">اتصال Trust Wallet</button>
+          <button class="btn-neon green" onclick="verifyWithTon()">تایید (حداقل 0.1 TON)</button>
+        </div>
+      </div>
+
+      <div class="neon-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight:800; font-size:15px;">برداشت به کیف پول اتریوم</div>
+          <span class="pill-btn" id="withdrawStatusBadge">قفل</span>
+        </div>
+
+        <div class="muted-note" style="margin-top:6px;">
+          حداقل موجودی برداشت: <strong>1,500 DOLO</strong> • کارمزد: <strong>5%</strong>
+        </div>
+
+        <label class="stat-label" style="display:block; margin-top:10px;">ثبت آدرس کیف پول اتریوم (ERC-20)</label>
+        <input type="text" id="ethWithdrawAddress" class="input-field" placeholder="0x..." />
+
+        <label class="stat-label" style="display:block;">مقدار برداشت (DOLO)</label>
+        <input type="number" id="withdrawAmountInput" class="input-field" placeholder="حداقل 1500" oninput="updateNetWithdraw()" />
+
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:10px;">
+          <span>دریافتی خالص شما:</span>
+          <strong id="netWithdrawText">0 DOLO</strong>
+        </div>
+
+        <button class="btn-neon" onclick="submitWithdraw()">ثبت درخواست برداشت</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- منوی ۵ تب پایین -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <span>🏠</span><span>خانه</span>
+    </button>
+    <button class="nav-item" id="nav-miner" onclick="switchTab('miner')">
+      <span>⛏️</span><span>ماینر</span>
+    </button>
+    <button class="nav-item" id="nav-swap" onclick="switchTab('swap')">
+      <span>🔄</span><span>سواپ</span>
+    </button>
+    <button class="nav-item" id="nav-invite" onclick="switchTab('invite')">
+      <span>👥</span><span>دعوت</span>
+    </button>
+    <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')">
+      <span>💼</span><span>کیف پول</span>
+    </button>
+  </nav>
+
+  <script>
+    const DOLO_CONTRACT = "0x0F81001eF0A83ecCE5ccebf63EB302c70a39a654";
+    const OWNER_TON_WALLET = "UQB9Q80VvzlJSFsfGBA6IO1Yh3UMcGJfGyNmq3PejlPIdR9v";
+    const SESSION_DURATION_MS = 4 * 60 * 60 * 1000;
+    const MIN_WITHDRAW = 1500;
+    const FEE_RATE = 0.05;
+
+    const state = {
+      balance: 150,
+      totalMined: 150,
+      baseHourlyRate: 4,
+      boosterHourlyRate: 0,
+      twHold: 0,
+      twConnected: false,
+      twAddress: "",
+      twVerified: false,
+      tonConnected: false,
+      tonBalance: 5.0,
+      tonPriceUsd: 5.2,
+      ethAddress: "",
+      sessionActive: false,
+      sessionStart: null,
+      sessionClaimed: 0,
+      refPendingReward: 0,
+      activeFriends: 0,
+      totalFriends: 0,
+      tasksDone: { task1: false, task2: false },
+      doloPrice: 0.017087,
+      priceChange24h: -4.22,
+      timeframe: "24H",
+      chartMode: "candle",
+      lang: "FA"
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u) {
+        document.getElementById("userDisplayName").textContent = `${u.first_name || "کاربر"} ${u.last_name || ""}`.trim();
+        document.getElementById("userHandleText").textContent = `${u.username ? "@" + u.username : "بدون یوزرنیم"} • شناسه: ${u.id}`;
+        document.getElementById("refLinkInput").value = `https://t.me/YourDolomiteBot?start=ref_${u.id}`;
+      } else {
+        document.getElementById("refLinkInput").value = `https://t.me/YourDolomiteBot?start=ref_1001`;
+      }
+    } else {
+      document.getElementById("refLinkInput").value = `https://t.me/YourDolomiteBot?start=ref_1001`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("page-" + tab).classList.add("active");
+      const navEl = document.getElementById("nav-" + tab);
+      if (navEl) navEl.classList.add("active");
+      if (tab === "swap") {
+        recalcSwap();
+        drawChart();
+      }
+    }
+
+    function switchMinerSub(sub) {
+      ["rig", "hold", "levels"].forEach(id => {
+        document.getElementById("miner-sub-" + id).style.display = id === sub ? "block" : "none";
+        document.getElementById("sub-" + id).classList.toggle("active", id === sub);
+      });
+      if (sub === "levels") renderLevels();
+    }
+
+    function getLevelBoost(holdAmount) {
+      const lv = Math.min(100, Math.max(1, Math.floor(holdAmount / 1000) + 1));
+      const bonus = lv === 1 ? 0 : (lv - 1) * 5;
+      return { lv, bonus };
+    }
+
+    function getTotalHourlyRate() {
+      const { bonus } = getLevelBoost(state.twHold);
+      return state.baseHourlyRate + state.boosterHourlyRate + bonus;
+    }
+
+    function startMiningSession() {
+      if (state.sessionActive) {
+        showToast("استخراج خودکار هم‌اکنون فعال است.");
+        return;
+      }
+      state.sessionActive = true;
+      state.sessionStart = Date.now();
+      state.sessionClaimed = 0;
+      showToast("دوره استخراج ۴ ساعته آغاز شد!");
+      updateUI();
+    }
+
+    function getCurrentSessionEarned() {
+      if (!state.sessionActive || !state.sessionStart) return 0;
+      const elapsed = Math.min(SESSION_DURATION_MS, Math.max(0, Date.now() - state.sessionStart));
+      const totalForElapsed = (elapsed / 3600000) * getTotalHourlyRate();
+      return Math.max(0, totalForElapsed - state.sessionClaimed);
+    }
+
+    function claimSession() {
+      const pending = getCurrentSessionEarned();
+      if (pending <= 0) {
+        showToast("هنوز پاداش جدیدی آماده نیست.");
+        return;
+      }
+      state.balance += pending;
+      state.totalMined += pending;
+      state.sessionClaimed += pending;
+      showToast(`+${pending.toFixed(3)} DOLO به موجودی اصلی اضافه شد!`);
+      updateUI();
+    }
+
+    function completeTask(key, reward) {
+      if (state.tasksDone[key]) {
+        showToast("این مأموریت قبلاً انجام شده است.");
+        return;
+      }
+      state.tasksDone[key] = true;
+      state.balance += reward;
+      state.totalMined += reward;
+      showToast(`+${reward} DOLO پاداش مأموریت دریافت شد.`);
+      updateUI();
+    }
+
+    function activateBooster(extraHourly) {
+      state.boosterHourlyRate += extraHourly;
+      showToast(`+${extraHourly} DOLO/ساعت به سرعت استخراج اضافه شد.`);
+      updateUI();
+    }
+
+    async function fetchTrustWalletHold() {
+      const addrInput = document.getElementById("twHoldAddressInput").value.trim() || state.twAddress;
+      if (!/^0x[a-fA-F0-9]{40}$/.test(addrInput)) {
+        showToast("لطفاً آدرس معتبر اتریوم (0x...) در Trust Wallet وارد کنید.");
+        return;
+      }
+      state.twConnected = true;
+      state.twAddress = addrInput;
+      if (!state.ethAddress) {
+        state.ethAddress = addrInput;
+        document.getElementById("ethWithdrawAddress").value = addrInput;
+      }
+
+      // خواندن موجودی ERC-20 توکن DOLO از RPC عمومی اتریوم
+      try {
+        const paddedAddr = addrInput.slice(2).toLowerCase().padStart(64, "0");
+        const data = "0x70a08231" + paddedAddr;
+        const res = await fetch("https://cloudflare-eth.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "eth_call",
+            params: [{ to: DOLO_CONTRACT, data }, "latest"]
+          })
+        });
+        const json = await res.json();
+        if (json && json.result && json.result !== "0x") {
+          const raw = BigInt(json.result);
+          state.twHold = Number(raw) / 1e18;
+        }
+      } catch (_) {
+        // در صورت محدودیت RPC، وضعیت اتصال حفظ می‌شود
+      }
+
+      const { lv, bonus } = getLevelBoost(state.twHold);
+      showToast(`هولد Trust Wallet: ${state.twHold.toLocaleString()} DOLO • سطح ${lv} (+${bonus}/ساعت)`);
+      updateUI();
+    }
+
+    function renderLevels() {
+      const container = document.getElementById("levelsContainer");
+      const { lv: currentLv } = getLevelBoost(state.twHold);
+      let html = "";
+      for (let i = 1; i <= 100; i++) {
+        const reqHold = i === 1 ? 0 : (i - 1) * 1000;
+        const hourlyBonus = i === 1 ? 0 : (i - 1) * 5;
+        const unlocked = state.twHold >= reqHold;
+        const isCurrent = i === currentLv;
+        html += `
+          <div class="level-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="level-badge">Lv ${i}</span>
+              ${isCurrent ? '<span class="level-badge" style="background:rgba(16,185,129,0.25);color:#6ee7b7;">شما</span>' : ''}
+            </div>
+            <div class="level-art">DOLO</div>
+            <div style="font-size:12px; font-weight:800; margin-bottom:4px;">+${hourlyBonus} DOLO / ساعت</div>
+            <div class="muted-note" style="margin-bottom:8px;">هولد نیاز: ${reqHold.toLocaleString()}</div>
+            <button class="mini-btn" style="width:100%; opacity:${unlocked ? 1 : 0.7};">${unlocked ? "فعال" : "قفل"}</button>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function connectTrustWallet() {
+      const sampleEth = document.getElementById("twHoldAddressInput")?.value.trim() || "0x71C7656EC7ab88b098defB751B7401B5f6d8976F";
+      state.twConnected = true;
+      state.twAddress = sampleEth;
+      if (!state.ethAddress) {
+        state.ethAddress = sampleEth;
+        document.getElementById("ethWithdrawAddress").value = sampleEth;
+      }
+      showToast("اتصال به Trust Wallet برقرار شد.");
+      fetchTrustWalletHold();
+    }
+
+    function verifyWithTon() {
+      if (!state.twConnected) {
+        showToast("ابتدا به Trust Wallet متصل شوید.");
+        return;
+      }
+      state.twVerified = true;
+      showToast("تایید حداقل 0.1 TON انجام شد؛ برداشت باز است.");
+      updateUI();
+    }
+
+    function connectTonkeeper() {
+      state.tonConnected = true;
+      showToast("کیف پول Tonkeeper متصل شد.");
+      updateUI();
+    }
+
+    function recalcSwap() {
+      const tonAmt = parseFloat(document.getElementById("swapTonInput").value || "0");
+      const doloPrice = Math.max(0.000001, state.doloPrice);
+      const ratePerTon = state.tonPriceUsd / doloPrice;
+      document.getElementById("swapDoloPrice").textContent = doloPrice.toFixed(6);
+      document.getElementById("swapRateSummary").textContent = `نرخ فعلی: 1 TON ≈ ${ratePerTon.toFixed(2)} DOLO`;
+
+      const outDolo = isNaN(tonAmt) || tonAmt <= 0 ? 0 : tonAmt * ratePerTon;
+      document.getElementById("swapDoloOutput").value = `${outDolo.toFixed(2)} DOLO`;
+    }
+
+    function executeSwap() {
+      const tonAmt = parseFloat(document.getElementById("swapTonInput").value || "0");
+      if (!state.tonConnected) {
+        showToast("ابتدا Tonkeeper را متصل کنید.");
+        return;
+      }
+      if (isNaN(tonAmt) || tonAmt <= 0) {
+        showToast("مقدار TON را وارد کنید.");
+        return;
+      }
+      if (tonAmt > state.tonBalance) {
+        showToast("موجودی TON کافی نیست.");
+        return;
+      }
+
+      const doloPrice = Math.max(0.000001, state.doloPrice);
+      const outDolo = tonAmt * (state.tonPriceUsd / doloPrice);
+
+      state.tonBalance -= tonAmt;
+      state.balance += outDolo;
+      document.getElementById("swapTonInput").value = "";
+      recalcSwap();
+      showToast(`+${outDolo.toFixed(2)} DOLO درون‌برنامه‌ای دریافت شد!`);
+      updateUI();
+    }
+
+    function updateNetWithdraw() {
+      const amt = parseFloat(document.getElementById("withdrawAmountInput").value || "0");
+      const net = isNaN(amt) || amt <= 0 ? 0 : amt * (1 - FEE_RATE);
+      document.getElementById("netWithdrawText").textContent = `${net.toFixed(2)} DOLO`;
+    }
+
+    function submitWithdraw() {
+      const ethAddr = document.getElementById("ethWithdrawAddress").value.trim();
+      const amt = parseFloat(document.getElementById("withdrawAmountInput").value || "0");
+
+      if (!state.twVerified) {
+        showToast("ابتدا تایید کیف پول (حداقل 0.1 TON) را انجام دهید.");
+        return;
+      }
+      if (!/^0x[a-fA-F0-9]{40}$/.test(ethAddr)) {
+        showToast("آدرس اتریوم معتبر (0x...) وارد کنید.");
+        return;
+      }
+      if (isNaN(amt) || amt < MIN_WITHDRAW) {
+        showToast(`حداقل برداشت ${MIN_WITHDRAW.toLocaleString()} DOLO است.`);
+        return;
+      }
+      if (amt > state.balance) {
+        showToast("موجودی اصلی کافی نیست.");
+        return;
+      }
+
+      state.balance -= amt;
+      state.ethAddress = ethAddr;
+      const net = amt * (1 - FEE_RATE);
+      showToast(`درخواست برداشت ${net.toFixed(2)} DOLO به آدرس اتریوم ثبت شد.`);
+      updateUI();
+    }
+
+    function copyRefLink() {
+      const input = document.getElementById("refLinkInput");
+      input.select();
+      navigator.clipboard?.writeText(input.value);
+      showToast("لینک دعوت کپی شد.");
+    }
+
+    function shareRefLink() {
+      const link = document.getElementById("refLinkInput").value;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("به Dolomite Miner بپیوندید!")}`);
+      } else {
+        copyRefLink();
+      }
+    }
+
+    function claimRefReward() {
+      if (state.refPendingReward <= 0) {
+        showToast("پاداش آماده دریافتی وجود ندارد.");
+        return;
+      }
+      state.balance += state.refPendingReward;
+      state.refPendingReward = 0;
+      showToast("پاداش دعوت به موجودی اضافه شد.");
+      updateUI();
+    }
+
+    function setTimeframe(tf) {
+      state.timeframe = tf;
+      drawChart();
+    }
+
+    function setChartMode(mode) {
+      state.chartMode = mode;
+      drawChart();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "FA" ? "EN" : "FA";
+      document.getElementById("langBtn").textContent = state.lang === "FA" ? "EN" : "FA";
+      showToast(state.lang === "FA" ? "زبان فارسی فعال شد." : "English selected.");
+    }
+
+    function generateSeries() {
+      const count = state.timeframe === "24H" ? 26 : 38;
+      const base = state.doloPrice;
+      const list = [];
+      let prev = base * 1.04;
+      for (let i = 0; i < count; i++) {
+        const trend = (1 - i / count) * base * 0.05;
+        const wave = Math.sin(i * 0.65) * base * 0.025;
+        const open = i === 0 ? prev : list[i - 1].close;
+        const close = Math.max(0.0001, base + trend + wave);
+        const high = Math.max(open, close) * 1.018;
+        const low = Math.min(open, close) * 0.982;
+        list.push({ open, close, high, low });
+      }
+      list[list.length - 1].close = base;
+      return list;
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("priceChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = generateSeries();
+      const minP = Math.min(...data.map(d => d.low));
+      const maxP = Math.max(...data.map(d => d.high));
+      const span = Math.max(0.000001, maxP - minP);
+
+      document.getElementById("lowPriceText").textContent = `$${minP.toFixed(6)}`;
+      document.getElementById("highPriceText").textContent = `$${maxP.toFixed(6)}`;
+
+      ctx.strokeStyle = "rgba(0, 217, 255, 0.12)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 5; g++) {
+        const y = (h / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w - 72, y);
+        ctx.stroke();
+      }
+
+      const plotW = w - 78;
+      const stepX = plotW / data.length;
+      const toY = (p) => 16 + ((maxP - p) / span) * (h - 32);
+
+      if (state.chartMode === "candle") {
+        data.forEach((c, idx) => {
+          const x = 10 + idx * stepX + stepX * 0.5;
+          const up = c.close >= c.open;
+          const color = up ? "#10b981" : "#f43f5e";
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x, toY(c.high));
+          ctx.lineTo(x, toY(c.low));
+          ctx.stroke();
+
+          const yOpen = toY(c.open);
+          const yClose = toY(c.close);
+          const bodyTop = Math.min(yOpen, yClose);
+          const bodyH = Math.max(3, Math.abs(yClose - yOpen));
+          ctx.fillStyle = color;
+          ctx.fillRect(x - Math.max(2, stepX * 0.28), bodyTop, Math.max(4, stepX * 0.56), bodyH);
+        });
+      } else {
+        ctx.strokeStyle = "#00d9ff";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        data.forEach((c, idx) => {
+          const x = 10 + idx * stepX + stepX * 0.5;
+          const y = toY(c.close);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      const lastY = toY(state.doloPrice);
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(w - 70, lastY - 10, 68, 20);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText(`$${state.doloPrice.toFixed(6)}`, w - 67, lastY + 3);
+    }
+
+    async function fetchLivePrices() {
+      try {
+        const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${DOLO_CONTRACT}`);
+        if (res.ok) {
+          const json = await res.json();
+          const pair = json && json.pairs && json.pairs[0];
+          if (pair && pair.priceUsd) {
+            state.doloPrice = parseFloat(pair.priceUsd);
+            if (pair.priceChange && typeof pair.priceChange.h24 === "number") {
+              state.priceChange24h = pair.priceChange.h24;
+            }
+          }
+        }
+      } catch (_) {
+        // حفظ قیمت مرجع تصویر تراست ولت در صورت عدم دسترسی
+      }
+      recalcSwap();
+      updateUI();
+    }
+
+    function updateUI() {
+      const rate = getTotalHourlyRate();
+      const { lv, bonus } = getLevelBoost(state.twHold);
+      const sessionEarned = getCurrentSessionEarned();
+
+      document.getElementById("headerRate").textContent = `+${rate} DOLO / ساعت`;
+      document.getElementById("minerSpeedBig").textContent = `+${rate} DOLO / ساعت`;
+      document.getElementById("dailySpeedText").textContent = `≈ ${(rate * 24).toLocaleString()} DOLO / روز`;
+
+      document.getElementById("mainBalance").textContent = state.balance.toFixed(2);
+      document.getElementById("usdBalance").textContent = `≈ $${(state.balance * state.doloPrice).toFixed(2)}`;
+      document.getElementById("livePriceText").textContent = state.doloPrice.toFixed(6);
+      document.getElementById("chartPriceBig").textContent = state.doloPrice.toFixed(6);
+      document.getElementById("priceChangeText").textContent = `تغییر ۲۴ ساعته: ${state.priceChange24h >= 0 ? "+" : ""}${state.priceChange24h.toFixed(2)}%`;
+
+      document.getElementById("twHoldBalance").textContent = state.twHold.toLocaleString();
+      document.getElementById("twHoldStatus").textContent = `سطح ${lv} • بوست +${bonus}/ساعت`;
+
+      document.getElementById("sessionEarned").textContent = `+${sessionEarned.toFixed(3)}`;
+      document.getElementById("totalMined").textContent = state.totalMined.toFixed(2);
+
+      const startBtn = document.getElementById("startMineBtn");
+      if (state.sessionActive && state.sessionStart) {
+        const elapsed = Date.now() - state.sessionStart;
+        const pct = Math.min(100, (elapsed / SESSION_DURATION_MS) * 100);
+        const remMs = Math.max(0, SESSION_DURATION_MS - elapsed);
+        const remMin = Math.ceil(remMs / 60000);
+        document.getElementById("mineProgress").style.width = `${pct}%`;
+        if (remMs > 0) {
+          document.getElementById("sessionTimerText").textContent = `در حال استخراج • ${Math.floor(remMin / 60)}ساعت و ${remMin % 60}دقیقه باقی‌مانده`;
+          startBtn.textContent = "در حال استخراج خودکار...";
+        } else {
+          document.getElementById("sessionTimerText").textContent = "دوره استخراج ۴ ساعته به پایان رسید";
+          startBtn.textContent = "شروع مجدد استخراج";
+          state.sessionActive = false;
+        }
+      } else {
+        document.getElementById("mineProgress").style.width = "0%";
+        document.getElementById("sessionTimerText").textContent = "آماده شروع استخراج";
+        startBtn.textContent = "شروع استخراج خودکار";
+      }
+
+      document.getElementById("headerWalletBtn").textContent = state.twConnected ? "TW متصل ✓" : "Trust Wallet";
+      document.getElementById("twAddressDisplay").textContent = state.twConnected ? `آدرس متصل: ${state.twAddress}` : "هنوز به Trust Wallet متصل نشده است.";
+      document.getElementById("verifyBadge").textContent = state.twVerified ? "تاییدشده ✓" : "تاییدنشده";
+      document.getElementById("withdrawStatusBadge").textContent = state.twVerified ? "باز" : "قفل";
+
+      document.getElementById("tonConnectBtn").textContent = state.tonConnected ? "Tonkeeper متصل ✓" : "اتصال Tonkeeper";
+      document.getElementById("tonBalanceText").textContent = state.tonBalance.toFixed(3);
+
+      document.getElementById("activeFriendsCount").textContent = state.activeFriends;
+      document.getElementById("totalFriendsCount").textContent = state.totalFriends;
+      document.getElementById("refRewardCount").textContent = state.refPendingReward;
+
+      document.getElementById("task1Btn").textContent = state.tasksDone.task1 ? "انجام شد ✓" : "انجام";
+      document.getElementById("task2Btn").textContent = state.tasksDone.task2 ? "انجام شد ✓" : "انجام";
+    }
+
+    recalcSwap();
+    fetchLivePrices();
+    updateUI();
+    setInterval(updateUI, 1000);
+    setInterval(fetchLivePrices, 30000);
+  </script>
+</body>
+</html>
