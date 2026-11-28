@@ -7,25 +7,15 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-card: rgba(6, 19, 46, 0.92);
-      --neon-blue: #00d9ff;
-      --neon-cyan: #38bdf8;
+      --bg-card: rgba(6, 19, 46, 0.94);
+      --accent: #00d9ff;
+      --accent-soft: #38bdf8;
       --gold: #f59e0b;
       --gold-light: #fde68a;
       --text-main: #f0f9ff;
       --text-muted: #93c5fd;
       --success: #10b981;
       --danger: #f43f5e;
-    }
-
-    @keyframes pulseLogo {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-
-    @keyframes fillSplash5s {
-      0% { width: 0%; }
-      100% { width: 100%; }
     }
 
     * {
@@ -38,15 +28,13 @@
 
     body {
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 50% 15%, rgba(0, 217, 255, 0.12), transparent 55%),
-        linear-gradient(180deg, #020611 0%, #05122b 55%, #020714 100%);
+      background: linear-gradient(180deg, #020611 0%, #05122b 55%, #020714 100%);
       color: var(--text-main);
       padding-bottom: 94px;
       overflow-x: hidden;
     }
 
-    /* صفحه لودینگ ۵ ثانیه‌ای با تصویر image_dc74da34.jpg */
+    /* صفحه لودینگ ۵ ثانیه‌ای */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -55,10 +43,9 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding: 36px 22px 48px;
-      background-color: #04070e;
-      overflow: hidden;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      padding: 36px 20px 52px;
+      background-color: #03060d;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
     #splash-screen.hide {
@@ -67,7 +54,7 @@
       pointer-events: none;
     }
 
-    .splash-bg-img {
+    .splash-bg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -77,67 +64,67 @@
       z-index: 0;
     }
 
-    .splash-scrim {
+    .splash-overlay {
       position: absolute;
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(3, 7, 16, 0.12) 0%,
-        rgba(3, 7, 16, 0.35) 55%,
-        rgba(2, 5, 12, 0.92) 100%
+        rgba(2, 5, 12, 0.10) 0%,
+        rgba(2, 5, 12, 0.35) 55%,
+        rgba(2, 5, 12, 0.90) 100%
       );
       z-index: 1;
     }
 
-    .splash-loader-box {
+    .splash-panel {
       position: relative;
       z-index: 2;
       width: 100%;
       max-width: 380px;
-      background: rgba(5, 14, 32, 0.84);
-      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(5, 13, 30, 0.86);
+      border: 1px solid rgba(245, 158, 11, 0.5);
       border-radius: 16px;
       padding: 14px 16px;
     }
 
-    .splash-header {
+    .splash-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
     }
 
-    .splash-brand {
+    .splash-title {
       font-size: 15px;
       font-weight: 900;
-      letter-spacing: 2.5px;
+      letter-spacing: 2px;
       color: var(--gold-light);
     }
 
-    .splash-percent {
+    .splash-pct {
       font-size: 12px;
       font-weight: 800;
-      color: var(--neon-cyan);
+      color: var(--accent-soft);
     }
 
-    .splash-track {
+    .splash-bar-bg {
       width: 100%;
       height: 9px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       overflow: hidden;
     }
 
-    .splash-fill {
+    .splash-bar-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a, #00d9ff);
-      animation: fillSplash5s linear forwards;
+      background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a);
+      transition: width 0.08s linear;
     }
 
-    .splash-sub {
+    .splash-note {
       margin-top: 8px;
       font-size: 11px;
       color: #cbd5e1;
@@ -152,15 +139,13 @@
       padding: 12px 14px 24px;
     }
 
-    /* کادر استاندارد بدون نور چرخان پرمصرف */
-    .neon-box {
-      position: relative;
+    /* کادر ساده و سریع بدون نور نئونی */
+    .card-box {
       background: var(--bg-card);
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(148, 163, 184, 0.18);
     }
 
     .top-bar {
@@ -170,8 +155,8 @@
       gap: 6px;
       padding: 9px 11px;
       border-radius: 18px;
-      background: rgba(5, 16, 38, 0.96);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(5, 16, 38, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       margin-bottom: 12px;
       position: sticky;
       top: 8px;
@@ -186,7 +171,6 @@
     }
 
     .header-logo-wrap {
-      position: relative;
       width: 40px;
       height: 40px;
       flex-shrink: 0;
@@ -198,7 +182,7 @@
       border-radius: 50%;
       object-fit: cover;
       background: #081c3d;
-      border: 1px solid rgba(56, 189, 248, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.3);
     }
 
     .brand-title {
@@ -210,7 +194,7 @@
 
     .brand-rate {
       font-size: 11px;
-      color: var(--neon-cyan);
+      color: var(--accent-soft);
     }
 
     .top-actions {
@@ -221,9 +205,9 @@
     }
 
     .pill-btn {
-      background: rgba(0, 217, 255, 0.12);
+      background: rgba(15, 35, 70, 0.9);
       color: #fff;
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 999px;
       padding: 6px 9px;
       font-size: 11px;
@@ -238,7 +222,7 @@
       margin-bottom: 12px;
     }
 
-    .two-col .neon-box {
+    .two-col .card-box {
       margin-bottom: 0;
       text-align: center;
     }
@@ -257,7 +241,7 @@
 
     .stat-sub {
       font-size: 11px;
-      color: var(--neon-cyan);
+      color: var(--accent-soft);
       margin-top: 4px;
     }
 
@@ -279,8 +263,8 @@
 
     .radar-stage {
       position: relative;
-      width: 176px;
-      height: 176px;
+      width: 172px;
+      height: 172px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -290,27 +274,26 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 2px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .radar-ring-ticks {
       position: absolute;
       inset: 12px;
       border-radius: 50%;
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      border: 1px dashed rgba(148, 163, 184, 0.22);
     }
 
     .dolo-core {
-      width: 116px;
-      height: 116px;
+      width: 114px;
+      height: 114px;
       border-radius: 50%;
       overflow: hidden;
-      border: 2px solid rgba(56, 189, 248, 0.65);
+      border: 2px solid rgba(148, 163, 184, 0.35);
       background: #061838;
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: pulseLogo 3.5s ease-in-out infinite;
       z-index: 2;
       font-weight: 900;
       font-size: 20px;
@@ -327,7 +310,7 @@
       height: 10px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       overflow: hidden;
       margin: 10px 0;
     }
@@ -335,37 +318,37 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #0284c7, #00d9ff, #7dd3fc);
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
       transition: width 0.35s ease;
     }
 
-    .btn-neon {
+    .btn-main {
       width: 100%;
       padding: 12px 14px;
       border-radius: 14px;
-      border: 1px solid rgba(125, 211, 252, 0.6);
-      background: linear-gradient(135deg, #0369a1, #00b4d8);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: linear-gradient(135deg, #0369a1, #0284c7);
       color: #fff;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .btn-neon.green {
+    .btn-main.green {
       background: linear-gradient(135deg, #059669, #10b981);
-      border-color: rgba(110, 231, 183, 0.7);
+      border-color: rgba(110, 231, 183, 0.4);
     }
 
-    .btn-neon.ghost {
-      background: rgba(8, 25, 58, 0.9);
-      border-color: rgba(56, 189, 248, 0.38);
+    .btn-main.ghost {
+      background: rgba(15, 28, 56, 0.95);
+      border-color: rgba(148, 163, 184, 0.25);
     }
 
     .mini-btn {
       padding: 7px 11px;
       border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      background: rgba(0, 217, 255, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 35, 70, 0.9);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
@@ -383,8 +366,8 @@
     .subtab-btn {
       padding: 9px 6px;
       border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      background: rgba(6, 19, 44, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(6, 19, 44, 0.9);
       color: var(--text-muted);
       font-size: 12px;
       font-weight: 700;
@@ -393,8 +376,8 @@
 
     .subtab-btn.active {
       color: #fff;
-      background: rgba(0, 217, 255, 0.2);
-      border-color: var(--neon-blue);
+      background: rgba(2, 132, 199, 0.28);
+      border-color: rgba(56, 189, 248, 0.5);
     }
 
     .levels-grid {
@@ -404,10 +387,10 @@
     }
 
     .level-card {
-      background: rgba(6, 18, 42, 0.92);
+      background: rgba(6, 18, 42, 0.94);
       border-radius: 16px;
       padding: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(148, 163, 184, 0.18);
     }
 
     .level-badge {
@@ -416,32 +399,32 @@
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(0, 217, 255, 0.16);
-      color: var(--neon-cyan);
+      background: rgba(2, 132, 199, 0.22);
+      color: var(--accent-soft);
       margin-bottom: 6px;
     }
 
     .level-art {
       width: 100%;
-      height: 76px;
+      height: 72px;
       border-radius: 12px;
-      background: linear-gradient(145deg, rgba(0, 217, 255, 0.14), rgba(3, 10, 24, 0.95));
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: rgba(4, 13, 30, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.15);
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 8px;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
-      color: var(--neon-blue);
+      color: var(--accent-soft);
     }
 
     .input-field {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(3, 10, 24, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(3, 10, 24, 0.95);
       color: #fff;
       font-size: 13px;
       margin: 6px 0 10px;
@@ -449,13 +432,12 @@
     }
 
     .input-field:focus {
-      border-color: var(--neon-blue);
+      border-color: var(--accent-soft);
     }
 
-    /* باکس‌های سواپ TON به DOLO */
     .swap-card {
-      background: rgba(4, 14, 34, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(4, 14, 34, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 14px;
       padding: 12px;
     }
@@ -467,13 +449,13 @@
     }
 
     .swap-arrow-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      background: rgba(0, 217, 255, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 35, 70, 0.9);
       color: #fff;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -487,8 +469,8 @@
       gap: 10px;
       padding: 10px;
       border-radius: 14px;
-      background: rgba(5, 16, 38, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.2);
+      background: rgba(5, 16, 38, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       margin-top: 8px;
     }
 
@@ -504,12 +486,11 @@
       width: 100%;
       height: 215px;
       border-radius: 14px;
-      background: rgba(3, 11, 27, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(3, 11, 27, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       display: block;
     }
 
-    /* منوی ۵ تب پایین: خانه | ماینر | سواپ | دعوت | کیف پول */
     .bottom-nav {
       position: fixed;
       bottom: 8px;
@@ -523,7 +504,7 @@
       padding: 8px 6px;
       border-radius: 20px;
       background: rgba(4, 14, 34, 0.98);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       z-index: 30;
     }
 
@@ -545,7 +526,7 @@
 
     .nav-item.active {
       color: #fff;
-      background: rgba(0, 217, 255, 0.2);
+      background: rgba(2, 132, 199, 0.28);
     }
 
     .page { display: none; }
@@ -556,8 +537,8 @@
       top: 70px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(3, 16, 42, 0.96);
-      border: 1px solid var(--neon-blue);
+      background: rgba(3, 16, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       color: #fff;
       padding: 9px 16px;
       border-radius: 12px;
@@ -579,18 +560,18 @@
 <body>
   <!-- صفحه لودینگ ۵ ثانیه‌ای -->
   <div id="splash-screen" role="status" aria-live="polite">
-    <img src="image_dc74da34.jpg" alt="DOLOMITE Loading" class="splash-bg-img" onerror="this.style.display='none'" />
-    <div class="splash-scrim"></div>
+    <img src="image_dc74da34.jpg" alt="DOLOMITE" class="splash-bg" onerror="this.style.display='none'" />
+    <div class="splash-overlay"></div>
 
-    <div class="splash-loader-box">
-      <div class="splash-header">
-        <span class="splash-brand">DOLOMITE</span>
-        <span class="splash-percent" id="splashPercent">0%</span>
+    <div class="splash-panel">
+      <div class="splash-top">
+        <span class="splash-title">DOLOMITE</span>
+        <span class="splash-pct" id="splashPct">0%</span>
       </div>
-      <div class="splash-track">
-        <div class="splash-fill" id="splashFill"></div>
+      <div class="splash-bar-bg">
+        <div class="splash-bar-fill" id="splashBarFill"></div>
       </div>
-      <div class="splash-sub" id="splashStatus">در حال آماده‌سازی Dolomite Miner...</div>
+      <div class="splash-note" id="splashNote">در حال بارگذاری DOLOMITE...</div>
     </div>
   </div>
 
@@ -619,21 +600,21 @@
     <!-- تب ۱: خانه -->
     <section class="page active" id="page-home">
       <div class="two-col">
-        <div class="neon-box">
+        <div class="card-box">
           <div class="stat-label">موجودی اصلی DOLO</div>
           <div class="stat-val" id="mainBalance">0.00</div>
           <div class="stat-sub" id="usdBalance">≈ $0.00</div>
           <div class="stat-sub"><span class="live-dot"></span>1 DOLO = $<span id="livePriceText">0.017087</span></div>
         </div>
 
-        <div class="neon-box">
+        <div class="card-box">
           <div class="stat-label">هولد در Trust Wallet</div>
           <div class="stat-val" id="twHoldBalance">0</div>
           <div class="stat-sub" id="twHoldStatus">شبکه اتریوم • ERC-20</div>
         </div>
       </div>
 
-      <div class="neon-box hero-center">
+      <div class="card-box hero-center">
         <div class="radar-stage">
           <div class="radar-ring-outer"></div>
           <div class="radar-ring-ticks"></div>
@@ -643,7 +624,7 @@
         </div>
       </div>
 
-      <div class="neon-box">
+      <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
             <div style="font-weight:800; font-size:15px;">استخراج خودکار (۴ ساعته)</div>
@@ -661,10 +642,10 @@
           <span>کل استخراج‌شده: <strong id="totalMined">0.00</strong> DOLO</span>
         </div>
 
-        <button class="btn-neon" id="startMineBtn" onclick="startMiningSession()">شروع استخراج خودکار</button>
+        <button class="btn-main" id="startMineBtn" onclick="startMiningSession()">شروع استخراج خودکار</button>
       </div>
 
-      <div class="neon-box">
+      <div class="card-box">
         <div style="font-weight:800; font-size:14px; margin-bottom:4px;">مأموریت‌ها</div>
         <div class="muted-note">انجام مأموریت‌ها به موجودی و سرعت استخراج شما کمک می‌کند.</div>
 
@@ -688,7 +669,7 @@
 
     <!-- تب ۲: ماینر -->
     <section class="page" id="page-miner">
-      <div class="neon-box">
+      <div class="card-box">
         <div class="stat-label">سرعت استخراج کل شما</div>
         <div class="stat-val" id="minerSpeedBig">+4 DOLO / ساعت</div>
         <div class="stat-sub" id="dailySpeedText">≈ 96 DOLO / روز</div>
@@ -700,7 +681,7 @@
         <button class="subtab-btn" id="sub-levels" onclick="switchMinerSub('levels')">سطوح استخراج</button>
       </div>
 
-      <div id="miner-sub-rig" class="neon-box">
+      <div id="miner-sub-rig" class="card-box">
         <div style="font-weight:800; font-size:14px; margin-bottom:8px;">تقویت‌کننده ماینینگ</div>
         <div class="task-row">
           <div>
@@ -711,17 +692,17 @@
         </div>
       </div>
 
-      <div id="miner-sub-hold" class="neon-box" style="display:none;">
+      <div id="miner-sub-hold" class="card-box" style="display:none;">
         <div style="font-weight:800; font-size:14px; margin-bottom:6px;">تشخیص هولد در Trust Wallet</div>
         <div class="muted-note">
           هولد داخلی حذف شده است. توکن DOLO (کانترکت <code>0x0F81...a654</code>) را در Trust Wallet نگه‌دارید و آدرس اتریوم خود را بررسی کنید تا موجودی هولد و بوست سرعت استخراج اعمال شود.
         </div>
         <input type="text" id="twHoldAddressInput" class="input-field" placeholder="آدرس اتریوم در Trust Wallet (0x...)" />
-        <button class="btn-neon" onclick="fetchTrustWalletHold()">بررسی هولد DOLO در Trust Wallet</button>
+        <button class="btn-main" onclick="fetchTrustWalletHold()">بررسی هولد DOLO در Trust Wallet</button>
       </div>
 
       <div id="miner-sub-levels" style="display:none;">
-        <div class="neon-box">
+        <div class="card-box">
           <div style="font-weight:800; font-size:14px;">سطوح استخراج (Lv 1 تا Lv 100)</div>
           <div class="muted-note">با افزایش هولد واقعی DOLO در Trust Wallet، سطوح بالاتر باز می‌شوند و سرعت استخراج بالا می‌رود.</div>
         </div>
@@ -731,7 +712,7 @@
 
     <!-- تب ۳: سواپ (TON به DOLO درون‌برنامه‌ای + چارت شمعی) -->
     <section class="page" id="page-swap">
-      <div class="neon-box">
+      <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
             <div style="font-weight:800; font-size:15px;">سواپ TON به DOLO درون‌برنامه‌ای</div>
@@ -761,13 +742,13 @@
           <div class="muted-note" id="swapRateSummary">نرخ تقریبی: 1 TON ≈ 0 DOLO</div>
         </div>
 
-        <button class="btn-neon green" style="margin-top:12px;" onclick="executeSwap()">سواپ TON و دریافت DOLO</button>
+        <button class="btn-main green" style="margin-top:12px;" onclick="executeSwap()">سواپ TON و دریافت DOLO</button>
         <div class="muted-note" style="margin-top:8px;">
           واریز TON به کیف پول مقصد: <code>UQB9Q80VvzlJSFsfGBA6IO1Yh3UMcGJfGyNmq3PejlPIdR9v</code>
         </div>
       </div>
 
-      <div class="neon-box">
+      <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div class="brand-info">
             <img src="image_dc74da34.jpg" alt="DOLO" class="token-img" style="width:36px;height:36px;" onerror="this.style.display='none'" />
@@ -804,24 +785,24 @@
 
     <!-- تب ۴: دعوت -->
     <section class="page" id="page-invite">
-      <div class="neon-box">
+      <div class="card-box">
         <div style="font-weight:800; font-size:15px; margin-bottom:6px;">دعوت از دوستان</div>
         <div class="muted-note">برای هر دوست فعال و تاییدشده، پاداش دعوت دریافت کنید.</div>
 
         <input type="text" id="refLinkInput" class="input-field" readonly />
         <div class="two-col" style="margin-bottom:0;">
-          <button class="btn-neon" onclick="copyRefLink()">کپی لینک دعوت</button>
-          <button class="btn-neon ghost" onclick="shareRefLink()">اشتراک لینک</button>
+          <button class="btn-main" onclick="copyRefLink()">کپی لینک دعوت</button>
+          <button class="btn-main ghost" onclick="shareRefLink()">اشتراک لینک</button>
         </div>
       </div>
 
       <div class="two-col">
-        <div class="neon-box">
+        <div class="card-box">
           <div class="stat-label">دوستان فعال</div>
           <div class="stat-val" id="activeFriendsCount">0</div>
           <div class="stat-sub">کل دعوت‌شده: <span id="totalFriendsCount">0</span></div>
         </div>
-        <div class="neon-box">
+        <div class="card-box">
           <div class="stat-label">پاداش آماده دریافت</div>
           <div class="stat-val" id="refRewardCount">0</div>
           <div class="stat-sub"><button class="mini-btn" onclick="claimRefReward()">دریافت</button></div>
@@ -831,12 +812,12 @@
 
     <!-- تب ۵: کیف پول و برداشت اتریوم -->
     <section class="page" id="page-wallet">
-      <div class="neon-box">
+      <div class="card-box">
         <div style="font-weight:800; font-size:15px;" id="userDisplayName">کاربر تلگرام</div>
         <div class="muted-note" id="userHandleText">@telegram_user • شناسه: -</div>
       </div>
 
-      <div class="neon-box">
+      <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <div style="font-weight:800; font-size:15px;">اتصال و تایید Trust Wallet</div>
           <span class="pill-btn" id="verifyBadge">تاییدنشده</span>
@@ -848,12 +829,12 @@
         </div>
 
         <div class="two-col" style="margin-top:10px; margin-bottom:0;">
-          <button class="btn-neon" onclick="connectTrustWallet()">اتصال Trust Wallet</button>
-          <button class="btn-neon green" onclick="verifyWithTon()">تایید (حداقل 0.1 TON)</button>
+          <button class="btn-main" onclick="connectTrustWallet()">اتصال Trust Wallet</button>
+          <button class="btn-main green" onclick="verifyWithTon()">تایید (حداقل 0.1 TON)</button>
         </div>
       </div>
 
-      <div class="neon-box">
+      <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div style="font-weight:800; font-size:15px;">برداشت به کیف پول اتریوم</div>
           <span class="pill-btn" id="withdrawStatusBadge">قفل</span>
@@ -874,7 +855,7 @@
           <strong id="netWithdrawText">0 DOLO</strong>
         </div>
 
-        <button class="btn-neon" onclick="submitWithdraw()">ثبت درخواست برداشت</button>
+        <button class="btn-main" onclick="submitWithdraw()">ثبت درخواست برداشت</button>
       </div>
     </section>
   </div>
@@ -904,32 +885,36 @@
     const SESSION_DURATION_MS = 4 * 60 * 60 * 1000;
     const MIN_WITHDRAW = 1500;
     const FEE_RATE = 0.05;
-    const SPLASH_DURATION_MS = 5000;
+    const SPLASH_MS = 5000;
 
-    // کنترل لودینگ ۵ ثانیه‌ای DOLOMITE و ورود به ربات
-    (function initSplashLoader() {
-      const splashEl = document.getElementById("splash-screen");
-      const percentEl = document.getElementById("splashPercent");
-      const statusEl = document.getElementById("splashStatus");
-      const startTime = Date.now();
+    // لودینگ ۵ ثانیه‌ای DOLOMITE و ورود خودکار به ربات
+    (function runFiveSecondSplash() {
+      const splash = document.getElementById("splash-screen");
+      const fill = document.getElementById("splashBarFill");
+      const pct = document.getElementById("splashPct");
+      const note = document.getElementById("splashNote");
+      const startedAt = Date.now();
 
-      const interval = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(100, Math.round((elapsed / SPLASH_DURATION_MS) * 100));
-        if (percentEl) percentEl.textContent = `${progress}%`;
+      const timer = setInterval(() => {
+        const elapsed = Date.now() - startedAt;
+        const progress = Math.min(100, (elapsed / SPLASH_MS) * 100);
+        const rounded = Math.round(progress);
 
-        if (statusEl) {
-          if (progress < 40) statusEl.textContent = "در حال بارگذاری هسته DOLOMITE...";
-          else if (progress < 80) statusEl.textContent = "در حال همگام‌سازی داده‌های استخراج...";
-          else statusEl.textContent = "ورود به Dolomite Miner...";
+        if (fill) fill.style.width = `${progress}%`;
+        if (pct) pct.textContent = `${rounded}%`;
+        if (note) {
+          if (rounded < 45) note.textContent = "در حال آماده‌سازی DOLOMITE...";
+          else if (rounded < 85) note.textContent = "در حال اتصال به شبکه...";
+          else note.textContent = "ورود به ربات...";
         }
 
-        if (elapsed >= SPLASH_DURATION_MS) {
-          clearInterval(interval);
-          if (percentEl) percentEl.textContent = "100%";
-          if (splashEl) splashEl.classList.add("hide");
+        if (elapsed >= SPLASH_MS) {
+          clearInterval(timer);
+          if (fill) fill.style.width = "100%";
+          if (pct) pct.textContent = "100%";
+          if (splash) splash.classList.add("hide");
         }
-      }, 100);
+      }, 80);
     })();
 
     const state = {
@@ -1310,7 +1295,7 @@
       document.getElementById("lowPriceText").textContent = `$${minP.toFixed(6)}`;
       document.getElementById("highPriceText").textContent = `$${maxP.toFixed(6)}`;
 
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
       ctx.lineWidth = 1;
       for (let g = 1; g < 5; g++) {
         const y = (h / 5) * g;
@@ -1345,7 +1330,7 @@
           ctx.fillRect(x - Math.max(2, stepX * 0.28), bodyTop, Math.max(4, stepX * 0.56), bodyH);
         });
       } else {
-        ctx.strokeStyle = "#00d9ff";
+        ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         data.forEach((c, idx) => {
