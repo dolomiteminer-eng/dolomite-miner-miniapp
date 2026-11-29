@@ -139,7 +139,6 @@
       padding: 12px 14px 24px;
     }
 
-    /* کادر ساده و سریع بدون نور نئونی */
     .card-box {
       background: var(--bg-card);
       border-radius: 18px;
@@ -254,17 +253,18 @@
       margin-left: 4px;
     }
 
+    /* دایره بزرگ‌تر سکه */
     .hero-center {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 10px;
+      padding: 24px 10px;
     }
 
     .radar-stage {
       position: relative;
-      width: 172px;
-      height: 172px;
+      width: 224px;
+      height: 224px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -274,22 +274,22 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
     }
 
     .radar-ring-ticks {
       position: absolute;
-      inset: 12px;
+      inset: 14px;
       border-radius: 50%;
-      border: 1px dashed rgba(148, 163, 184, 0.22);
+      border: 1px dashed rgba(56, 189, 248, 0.32);
     }
 
     .dolo-core {
-      width: 114px;
-      height: 114px;
+      width: 162px;
+      height: 162px;
       border-radius: 50%;
       overflow: hidden;
-      border: 2px solid rgba(148, 163, 184, 0.35);
+      border: 2.5px solid rgba(245, 158, 11, 0.65);
       background: #061838;
       display: flex;
       align-items: center;
@@ -303,6 +303,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .progress-track {
@@ -484,24 +485,67 @@
 
     canvas#priceChart {
       width: 100%;
-      height: 215px;
+      height: 225px;
       border-radius: 14px;
       background: rgba(3, 11, 27, 0.95);
       border: 1px solid rgba(148, 163, 184, 0.2);
       display: block;
     }
 
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--accent-soft);
+      background: rgba(15, 35, 70, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .info-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 12px;
+    }
+
+    .info-line:last-child {
+      border-bottom: none;
+    }
+
+    /* منوی ۶ تب پایین با حفظ همان ظاهر */
     .bottom-nav {
       position: fixed;
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 20px);
-      max-width: 460px;
+      width: calc(100% - 16px);
+      max-width: 470px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      padding: 8px 6px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+      padding: 7px 4px;
       border-radius: 20px;
       background: rgba(4, 14, 34, 0.98);
       border: 1px solid rgba(148, 163, 184, 0.22);
@@ -513,13 +557,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 6px 2px;
-      border-radius: 14px;
+      gap: 2px;
+      padding: 6px 1px;
+      border-radius: 13px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -582,7 +626,12 @@
     <header class="top-bar">
       <div class="brand-info">
         <div class="header-logo-wrap">
-          <img src="image_dc74da34.jpg" alt="DOLO" class="token-img" onerror="this.style.display='none'" />
+          <img
+            src="image_c2f122ea.jpg"
+            alt="DOLO"
+            class="token-img"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='image_dc74da34.jpg';}else{this.style.display='none';}"
+          />
         </div>
         <div>
           <div class="brand-title">Dolomite Miner</div>
@@ -619,7 +668,11 @@
           <div class="radar-ring-outer"></div>
           <div class="radar-ring-ticks"></div>
           <div class="dolo-core">
-            <img src="image_dc74da34.jpg" alt="Dolomite Logo" onerror="this.parentElement.innerHTML='DOLO'" />
+            <img
+              src="image_c2f122ea.jpg"
+              alt="Dolomite Coin"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='image_dc74da34.jpg';}else{this.parentElement.innerHTML='DOLO';}"
+            />
           </div>
         </div>
       </div>
@@ -710,13 +763,13 @@
       </div>
     </section>
 
-    <!-- تب ۳: سواپ (TON به DOLO درون‌برنامه‌ای + چارت شمعی) -->
+    <!-- تب ۳: سواپ (مجزا از چارت - TON به DOLO درون‌برنامه‌ای) -->
     <section class="page" id="page-swap">
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
             <div style="font-weight:800; font-size:15px;">سواپ TON به DOLO درون‌برنامه‌ای</div>
-            <div class="muted-note">اتصال Tonkeeper و دریافت DOLO درون‌برنامه‌ای بر اساس قیمت زنده</div>
+            <div class="muted-note">اتصال Tonkeeper و دریافت DOLO درون‌برنامه‌ای بر اساس قیمت زنده بازار</div>
           </div>
           <button class="mini-btn" id="tonConnectBtn" onclick="connectTonkeeper()">اتصال Tonkeeper</button>
         </div>
@@ -736,10 +789,10 @@
         <div class="swap-card">
           <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
             <span>دریافتی DOLO درون‌برنامه‌ای</span>
-            <span>قیمت DOLO: <strong>$<span id="swapDoloPrice">$0.017087</span></strong></span>
+            <span>قیمت DOLO: <strong>$<span id="swapDoloPrice">0.017087</span></strong> • TON: <strong>$<span id="swapTonPrice">5.20</span></strong></span>
           </div>
           <input type="text" id="swapDoloOutput" class="input-field" readonly value="0.00 DOLO" />
-          <div class="muted-note" id="swapRateSummary">نرخ تقریبی: 1 TON ≈ 0 DOLO</div>
+          <div class="muted-note" id="swapRateSummary">نرخ فعلی: 1 TON ≈ 0 DOLO</div>
         </div>
 
         <button class="btn-main green" style="margin-top:12px;" onclick="executeSwap()">سواپ TON و دریافت DOLO</button>
@@ -747,30 +800,40 @@
           واریز TON به کیف پول مقصد: <code>UQB9Q80VvzlJSFsfGBA6IO1Yh3UMcGJfGyNmq3PejlPIdR9v</code>
         </div>
       </div>
+    </section>
 
+    <!-- تب ۴: چارت واقعی (مجزا از سواپ) -->
+    <section class="page" id="page-chart">
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div class="brand-info">
-            <img src="image_dc74da34.jpg" alt="DOLO" class="token-img" style="width:36px;height:36px;" onerror="this.style.display='none'" />
+            <img
+              src="image_c2f122ea.jpg"
+              alt="DOLO"
+              class="token-img"
+              style="width:38px;height:38px;"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='image_dc74da34.jpg';}else{this.style.display='none';}"
+            />
             <div>
               <div class="brand-title">DOLOMITE (DOLO)</div>
-              <div class="muted-note" style="font-size:10px;">ERC-20 • 0x0F81...a654</div>
+              <div class="muted-note" style="font-size:10px;">ERC-20 • 0x0F81...a654 • DexScreener</div>
             </div>
           </div>
-          <div class="pill-btn"><span class="live-dot"></span>زنده</div>
+          <button class="mini-btn" onclick="fetchLivePrices()"><span class="live-dot"></span>به‌روزرسانی زنده</button>
         </div>
 
-        <div class="stat-val" style="font-size:24px; margin-top:8px;">$<span id="chartPriceBig">0.017087</span></div>
+        <div class="stat-val" style="font-size:24px; margin-top:10px;">$<span id="chartPriceBig">0.017087</span></div>
         <div class="stat-sub" id="priceChangeText">تغییر ۲۴ ساعته: -4.22%</div>
+        <div class="muted-note" id="chartSourceNote" style="margin-top:4px;">منبع قیمت: در حال دریافت داده زنده بازار...</div>
 
         <div class="chart-controls">
           <div style="display:flex; gap:6px;">
-            <button class="mini-btn" onclick="setTimeframe('24H')">24H</button>
-            <button class="mini-btn" onclick="setTimeframe('3D')">3D</button>
+            <button class="mini-btn" id="tf-24H" onclick="setTimeframe('24H')">24H</button>
+            <button class="mini-btn" id="tf-3D" onclick="setTimeframe('3D')">3D</button>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="mini-btn" onclick="setChartMode('candle')">شمعی</button>
-            <button class="mini-btn" onclick="setChartMode('line')">خطی</button>
+            <button class="mini-btn" id="mode-candle" onclick="setChartMode('candle')">شمعی</button>
+            <button class="mini-btn" id="mode-line" onclick="setChartMode('line')">خطی</button>
           </div>
         </div>
 
@@ -783,7 +846,7 @@
       </div>
     </section>
 
-    <!-- تب ۴: دعوت -->
+    <!-- تب ۵: دعوت -->
     <section class="page" id="page-invite">
       <div class="card-box">
         <div style="font-weight:800; font-size:15px; margin-bottom:6px;">دعوت از دوستان</div>
@@ -810,7 +873,7 @@
       </div>
     </section>
 
-    <!-- تب ۵: کیف پول و برداشت اتریوم -->
+    <!-- تب ۶: کیف پول و برداشت اتریوم -->
     <section class="page" id="page-wallet">
       <div class="card-box">
         <div style="font-weight:800; font-size:15px;" id="userDisplayName">کاربر تلگرام</div>
@@ -858,9 +921,44 @@
         <button class="btn-main" onclick="submitWithdraw()">ثبت درخواست برداشت</button>
       </div>
     </section>
+
+    <!-- تب ۷: پروفایل کاربر تلگرام -->
+    <section class="page" id="page-profile">
+      <div class="card-box">
+        <div class="profile-box">
+          <div class="profile-avatar" id="profileAvatarBox">
+            <img id="profileAvatarImg" alt="عکس پروفایل" />
+            <span id="profileInitial">U</span>
+          </div>
+          <div>
+            <div style="font-weight:900; font-size:16px;" id="profileName">کاربر تلگرام</div>
+            <div class="muted-note" id="profileUsername">@telegram_user</div>
+          </div>
+        </div>
+
+        <div class="info-line">
+          <span class="muted-note">شناسه کاربری تلگرام</span>
+          <strong id="profileUserId">-</strong>
+        </div>
+        <div class="info-line">
+          <span class="muted-note">موجودی اصلی DOLO</span>
+          <strong id="profileBalance">150.00</strong>
+        </div>
+        <div class="info-line">
+          <span class="muted-note">وضعیت Trust Wallet</span>
+          <strong id="profileTwStatus">نامتصل</strong>
+        </div>
+
+        <div class="muted-note" style="margin-top:10px;">
+          در Telegram Mini App اگر ربات لینک عکس پروفایل را به صورت <code>?photo_url=...</code> بفرستد یا لینک عکس را اینجا وارد کنید، عکس پروفایل نمایش داده می‌شود.
+        </div>
+        <input type="url" id="profilePhotoInput" class="input-field" placeholder="لینک مستقیم عکس پروفایل (https://...)" />
+        <button class="btn-main" onclick="setCustomProfilePhoto()">اعمال عکس پروفایل</button>
+      </div>
+    </section>
   </div>
 
-  <!-- منوی ۵ تب پایین -->
+  <!-- منوی پایین -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
       <span>🏠</span><span>خانه</span>
@@ -871,11 +969,17 @@
     <button class="nav-item" id="nav-swap" onclick="switchTab('swap')">
       <span>🔄</span><span>سواپ</span>
     </button>
+    <button class="nav-item" id="nav-chart" onclick="switchTab('chart')">
+      <span>📈</span><span>چارت</span>
+    </button>
     <button class="nav-item" id="nav-invite" onclick="switchTab('invite')">
       <span>👥</span><span>دعوت</span>
     </button>
     <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')">
       <span>💼</span><span>کیف پول</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')" style="display:none;">
+      <span>👤</span><span>پروفایل</span>
     </button>
   </nav>
 
@@ -886,6 +990,16 @@
     const MIN_WITHDRAW = 1500;
     const FEE_RATE = 0.05;
     const SPLASH_MS = 5000;
+
+    // اضافه کردن دکمه پروفایل در نوار پایین به صورت ۷ ستونه تا چیدمان دقیق بماند
+    (function setupSevenNavCols() {
+      const nav = document.querySelector(".bottom-nav");
+      const profBtn = document.getElementById("nav-profile");
+      if (nav && profBtn) {
+        nav.style.gridTemplateColumns = "repeat(7, 1fr)";
+        profBtn.style.display = "flex";
+      }
+    })();
 
     // لودینگ ۵ ثانیه‌ای DOLOMITE و ورود خودکار به ربات
     (function runFiveSecondSplash() {
@@ -941,7 +1055,8 @@
       priceChange24h: -4.22,
       timeframe: "24H",
       chartMode: "candle",
-      lang: "FA"
+      lang: "FA",
+      livePriceLoaded: false
     };
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -950,14 +1065,51 @@
       tg.expand();
       const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (u) {
-        document.getElementById("userDisplayName").textContent = `${u.first_name || "کاربر"} ${u.last_name || ""}`.trim();
-        document.getElementById("userHandleText").textContent = `${u.username ? "@" + u.username : "بدون یوزرنیم"} • شناسه: ${u.id}`;
+        const fullName = `${u.first_name || "کاربر"} ${u.last_name || ""}`.trim();
+        const handle = `${u.username ? "@" + u.username : "بدون یوزرنیم"} • شناسه: ${u.id}`;
+        document.getElementById("userDisplayName").textContent = fullName;
+        document.getElementById("userHandleText").textContent = handle;
+        document.getElementById("profileName").textContent = fullName;
+        document.getElementById("profileUsername").textContent = u.username ? "@" + u.username : "بدون یوزرنیم";
+        document.getElementById("profileUserId").textContent = String(u.id);
+        document.getElementById("profileInitial").textContent = fullName.charAt(0) || "U";
         document.getElementById("refLinkInput").value = `https://t.me/YourDolomiteBot?start=ref_${u.id}`;
       } else {
         document.getElementById("refLinkInput").value = `https://t.me/YourDolomiteBot?start=ref_1001`;
       }
     } else {
       document.getElementById("refLinkInput").value = `https://t.me/YourDolomiteBot?start=ref_1001`;
+    }
+
+    (function initProfilePhotoFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const photoUrl = params.get("photo_url");
+      if (photoUrl) applyAvatarUrl(photoUrl);
+    })();
+
+    function applyAvatarUrl(url) {
+      const img = document.getElementById("profileAvatarImg");
+      const init = document.getElementById("profileInitial");
+      if (!img || !url) return;
+      img.onload = () => {
+        img.style.display = "block";
+        if (init) init.style.display = "none";
+      };
+      img.onerror = () => {
+        img.style.display = "none";
+        if (init) init.style.display = "block";
+      };
+      img.src = url;
+    }
+
+    function setCustomProfilePhoto() {
+      const val = document.getElementById("profilePhotoInput").value.trim();
+      if (!val) {
+        showToast("لینک عکس را وارد کنید.");
+        return;
+      }
+      applyAvatarUrl(val);
+      showToast("عکس پروفایل به‌روز شد.");
     }
 
     function showToast(msg) {
@@ -976,6 +1128,9 @@
       if (navEl) navEl.classList.add("active");
       if (tab === "swap") {
         recalcSwap();
+      }
+      if (tab === "chart") {
+        fetchLivePrices();
         drawChart();
       }
     }
@@ -1145,6 +1300,7 @@
       const doloPrice = Math.max(0.000001, state.doloPrice);
       const ratePerTon = state.tonPriceUsd / doloPrice;
       document.getElementById("swapDoloPrice").textContent = doloPrice.toFixed(6);
+      document.getElementById("swapTonPrice").textContent = state.tonPriceUsd.toFixed(2);
       document.getElementById("swapRateSummary").textContent = `نرخ فعلی: 1 TON ≈ ${ratePerTon.toFixed(2)} DOLO`;
 
       const outDolo = isNaN(tonAmt) || tonAmt <= 0 ? 0 : tonAmt * ratePerTon;
@@ -1351,6 +1507,7 @@
     }
 
     async function fetchLivePrices() {
+      let updated = false;
       try {
         const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${DOLO_CONTRACT}`);
         if (res.ok) {
@@ -1361,11 +1518,32 @@
             if (pair.priceChange && typeof pair.priceChange.h24 === "number") {
               state.priceChange24h = pair.priceChange.h24;
             }
+            updated = true;
           }
         }
       } catch (_) {}
+
+      try {
+        const tonRes = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd");
+        if (tonRes.ok) {
+          const tonJson = await tonRes.json();
+          if (tonJson && tonJson["the-open-network"] && typeof tonJson["the-open-network"].usd === "number") {
+            state.tonPriceUsd = tonJson["the-open-network"].usd;
+          }
+        }
+      } catch (_) {}
+
+      state.livePriceLoaded = updated;
+      const srcNote = document.getElementById("chartSourceNote");
+      if (srcNote) {
+        srcNote.textContent = updated
+          ? `منبع قیمت: DexScreener زنده • TON ≈ $${state.tonPriceUsd.toFixed(2)}`
+          : "منبع قیمت: در حال تلاش مجدد برای دریافت داده زنده از DexScreener...";
+      }
+
       recalcSwap();
       updateUI();
+      drawChart();
     }
 
     function updateUI() {
@@ -1378,6 +1556,7 @@
       document.getElementById("dailySpeedText").textContent = `≈ ${(rate * 24).toLocaleString()} DOLO / روز`;
 
       document.getElementById("mainBalance").textContent = state.balance.toFixed(2);
+      document.getElementById("profileBalance").textContent = state.balance.toFixed(2);
       document.getElementById("usdBalance").textContent = `≈ $${(state.balance * state.doloPrice).toFixed(2)}`;
       document.getElementById("livePriceText").textContent = state.doloPrice.toFixed(6);
       document.getElementById("chartPriceBig").textContent = state.doloPrice.toFixed(6);
@@ -1411,6 +1590,7 @@
       }
 
       document.getElementById("headerWalletBtn").textContent = state.twConnected ? "TW متصل ✓" : "Trust Wallet";
+      document.getElementById("profileTwStatus").textContent = state.twConnected ? "متصل" : "نامتصل";
       document.getElementById("twAddressDisplay").textContent = state.twConnected ? `آدرس متصل: ${state.twAddress}` : "هنوز به Trust Wallet متصل نشده است.";
       document.getElementById("verifyBadge").textContent = state.twVerified ? "تاییدشده ✓" : "تاییدنشده";
       document.getElementById("withdrawStatusBadge").textContent = state.twVerified ? "باز" : "قفل";
